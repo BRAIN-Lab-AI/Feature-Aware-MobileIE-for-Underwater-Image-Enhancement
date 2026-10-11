@@ -1,63 +1,98 @@
-# Feature-Aware-MobileIE-for-Underwater-Image-Enhancement
-
-BELOW IS AN EXAMPLE SO FEEL FREE TO UPDATE AND MODIFY IT.
+# Feature-Aware MobileIE for Underwater Image Enhancement
 
 ## Project Metadata
+
 ### Authors
-- **Team:** ABC
-- **Supervisor Name:** Dr. Muzammil Behzad
-- **Affiliations:** KFUPM
+
+- Rawad Alshubber
+- Layla Al Homoud
+- Hessah Alqahtani
+
+**Supervisor Name:** Dr. Muzammil Behzad  
+**Affiliation:** King Fahd University of Petroleum and Minerals (KFUPM)
 
 ## Introduction
-Deepfake and image-tampering detectors look great on clean test sets, but real-world photos don’t stay clean. People can re-save images to shift JPEG blocks, apply tiny warps to hide resampling traces, use AI fills to smooth seams, or run the file through social apps that strip useful camera noise. In low-light or surveillance footage (often compressed or infrared), these small edits can quietly break today’s detectors.
 
-PUT A PROFESSIONAL AND TECHNICAL INTRODUCTION IMAGE AND A PIPELINE/FRAMEWORK IMAGE
+Underwater images often suffer from color distortion, low contrast, haze, and loss of visual details due to light absorption and scattering in water. These degradations can negatively affect underwater computer vision applications such as marine inspection, underwater robotics, and visual monitoring.
 
-UnFooled tackles this by training the model to expect attacks. We:
-1. Practice against a red team of common counter-forensics during training.
-2. Combine content cues (what’s in the picture) with physics-like cues (noise patterns, resampling artifacts).
-3. Use randomized checks at test time (slight crops/resizes/recompressions) and vote on the result.
-The goal: a detector that stays accurate, well-calibrated, and explainable—even when the forger fights back.
+This project investigates **MobileIE**, a lightweight convolutional neural network designed for efficient image enhancement. The goal is to evaluate a resource-constrained implementation of MobileIE for underwater image enhancement using the **UIEB dataset** and investigate whether a more perceptually aware training objective can improve the quality of the enhanced images.
+
+The project also uses **DICAM** as a supporting reference for structural and perceptual supervision using SSIM and features extracted from a pretrained VGG19 network.
 
 ## Problem Statement
-We treat the task as (a) real vs. fake and (b) where is it fake (a heatmap), even after the image has been tweaked to fool us. Attackers may know our model (white-box), know our general tricks (gray-box), or only see outputs (black-box). They must keep changes hard to notice while keeping the edited content.
 
-We assume messy “chain of custody” (e.g., WhatsApp/Telegram recompression) and surveillance quirks (rolling shutter, LED flicker, NIR).
-Our questions:
+MobileIE is designed to provide fast and lightweight image enhancement while maintaining competitive visual quality.
 
-Q1: Which counter-forensics hurt most, and by how much?
+In our current baseline implementation, the training objective combines an **outlier-aware pixel loss**, **cosine similarity**, and a **PSNR-based loss** to guide image reconstruction.
 
-Q2: Does training with a mix of attacks improve worst-case robustness, not just average scores?
+Although these objectives provide strong reconstruction guidance, they may not explicitly capture all structural and high-level perceptual information in the enhanced images.
 
-Q3: Do small random test-time jitters reduce attack transfer without being slow—and can we abstain when uncertain?
+Therefore, this project investigates whether a DICAM-inspired training objective that combines **L1 loss**, **SSIM loss**, and **VGG19-based perceptual feature loss** can provide better structural and perceptual supervision for underwater image enhancement.
 
-We will report drop in AUC under attack (ΔAUC), worst-case accuracy across attack types, and confidence calibration suitable for legal use.
+Because the project is implemented using limited Google Colab resources, we use a **resource-constrained simplified implementation of MobileIE** rather than reproducing every component of the original architecture. The implementation differences and their reasons will be clearly documented.
 
 ## Application Area and Project Domain
-Targets include law enforcement and media forensics. Users need: a clear real/fake score, a heatmap showing where the tamper likely is, and a confidence readout (with the option to abstain when unsure).
 
-Our pipeline can also work with provenance standards (e.g., C2PA): if signed claims exist, we check them; if not, we rely on physics-style cues. This makes reports useful for internal reviews and courtroom exhibits.
+This project belongs to the areas of **Computer Vision**, **Deep Learning**, and **Underwater Image Enhancement**.
+
+Potential applications include:
+
+- Underwater robotics
+- Marine inspection
+- Underwater infrastructure monitoring
+- Diving and underwater photography
+- Improving visual input for downstream computer vision tasks such as object detection and segmentation
+
+The project focuses on improving the visual quality of degraded underwater images while maintaining a computationally efficient model suitable for limited-resource environments.
 
 ## What is the paper trying to do, and what are you planning to do?
-We propose UnFooled, an attack-aware detector that pairs red-team training with randomized test-time defense and two-stream features (content + residuals). During training, each batch is hit with the most damaging of several edits: JPEG re-align + recompress, tiny resampling warps, denoise→regrain (PRNU/noiseprint spoof), seam smoothing, small color/gamma shifts, and social-app transcodes. The model learns both to decide real/fake and to mark tampered pixels.
 
-At test time, we run a few small random transforms (resize/crop phase, gamma tweak, JPEG quality/phase), get multiple predictions, and vote. Under the hood, we use a pretrained backbone (e.g., ResNet-50) plus a forensic residual adapter and a light FPN-style mask head—fast to fine-tune, sensitive to subtle traces. We will report clean vs. attacked metrics side-by-side (ΔAUC, worst-case accuracy, IoU for localization, and calibration/ECE) on standard deepfake/tamper datasets and a surveillance-style split (low-light, heavy compression). Success = small ΔAUC, strong worst-case, and clear, judge-friendly explanations—because a detector that only works when nobody’s trying to fool it isn’t very forensic.
+The main reference paper introduces **MobileIE**, an extremely lightweight convolutional neural network designed for real-time image enhancement on resource-constrained devices.
 
+The original MobileIE method uses lightweight feature extraction, feature transformation, attention mechanisms, re-parameterization, and specialized training strategies to achieve a balance between image quality and computational efficiency. It is evaluated on several image enhancement tasks, including underwater image enhancement using the **UIEB dataset**.
 
-### Project Documents
-- **Presentation PDF:** [Project Presentation](/presentation.PDF)
-- **Presentation PPTX:** [Project Presentation](/presentation.pptx)
-- **Term Paper PDF:** [Term Paper](/report.pdf)
-- **Term Paper Latex Files:** [Term Paper Latex files](/report.zip)
+For our project, we are implementing a **resource-constrained simplified version of MobileIE** that can be trained and evaluated using the computational resources available in Google Colab.
 
-### Reference Paper
-- [High-Resolution Image Synthesis with Latent Diffusion Models](https://github.com/BRAIN-Lab-AI/Deep-Learning-Project)
-- 
-### Reference GitHub
-- [This is a reference Github](https://arxiv.org/abs/2112.10752)
+Our implementation retains key lightweight concepts such as feature transformation and attention while simplifying computationally expensive parts of the original architecture.
 
-### Reference Dataset
-- [LAION-5B Dataset](https://laion.ai/blog/laion-5b/)
+We plan to compare two training approaches:
+
+1. **Baseline training objective**  
+   The baseline implementation uses an outlier-aware pixel loss combined with cosine similarity and a PSNR-based loss.
+
+2. **DICAM-inspired perceptual training objective**  
+   The modified experiment uses a combination of L1 loss, SSIM loss, and VGG19-based perceptual feature loss.
+
+For the perceptual loss, the enhanced image and its corresponding ground-truth image are passed through a pretrained **VGG19** network to extract high-level features. These features are compared during training to provide additional perceptual supervision.
+
+VGG19 is used only during the training process and is **not included in the final inference model**, allowing the deployed MobileIE model to remain lightweight.
+
+Both approaches will be evaluated on the **UIEB dataset** using quantitative metrics and visual comparisons. The objective is to determine whether the DICAM-inspired perceptual training objective improves the structural and perceptual quality of enhanced underwater images compared with the baseline training approach.
+
+## Project Documents
+
+- **Presentation PDF:** Project Presentation
+- **Presentation PPTX:** Project Presentation
+- **Term Paper PDF:** Term Paper
+- **Term Paper LaTeX Files:** Term Paper LaTeX Files
+
+## Reference Paper
+
+**MobileIE: An Extremely Lightweight and Effective ConvNet for Real-Time Image Enhancement on Mobile Devices**
+
+https://arxiv.org/abs/2507.01838
+
+## Reference GitHub
+
+**MobileIE Official Repository**
+
+https://github.com/AVC2-UESTC/MobileIE
+
+## Reference Dataset
+
+**UIEB – Underwater Image Enhancement Benchmark**
+
+https://li-chongyi.github.io/proj_benchmark.html
 
 
 ## Project Technicalities
