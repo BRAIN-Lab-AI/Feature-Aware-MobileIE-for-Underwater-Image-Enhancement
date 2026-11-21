@@ -1,187 +1,273 @@
 # Feature-Aware MobileIE for Underwater Image Enhancement
 
-## Project Metadata
+**Layla Al Homoud, Rawad Alshubber, Hessah Alqahtani**  
+Supervisor: **Dr. Muzammil Behzad**  
+King Fahd University of Petroleum & Minerals (KFUPM)
 
-### Authors
+## Abstract
 
-- Layla Al Homoud
-- Rawad Alshubber
-- Hessah Alqahtani
+Underwater images are frequently degraded by color distortion, low contrast, and reduced visibility due to light absorption and scattering. We present **Feature-Aware MobileIE**, a lightweight underwater image enhancement framework that augments MobileIE training with a DICAM-inspired perceptual objective combining pixel-level reconstruction, structural similarity, and VGG19 feature supervision. The additional perceptual network is used only during training, preserving the lightweight MobileIE architecture at inference.
 
-**Supervisor Name:** Dr. Muzammil Behzad  
-**Affiliation:** King Fahd University of Petroleum and Minerals (KFUPM)
+Experiments are conducted on the UIEB dataset using fixed training, validation, and held-out test splits. Our current evaluation shows that the DICAM-trained model achieves slightly better image-quality metrics than the baseline model, supporting our hypothesis that VGG-based perceptual supervision can improve enhancement quality without increasing inference-time model complexity. The DICAM model achieves **MAE 0.07175**, **PSNR 22.21 dB**, **SSIM 0.8992**, and **LPIPS 0.1123** on 89 held-out test images. We additionally perform controlled 100-epoch ablations with and without a 10-epoch warm-up stage. Warm-up yields a small validation-loss improvement for the DICAM objective but does not improve the baseline objective, while increasing training time in both settings. These results support feature-aware perceptual supervision as a promising direction for improving lightweight underwater image enhancement while retaining MobileIE's efficient inference design.
 
 ## Introduction
 
-Underwater images often suffer from color distortion, low contrast, haze, and loss of visual details due to light absorption and scattering in water. These degradations can negatively affect underwater computer vision applications such as marine inspection, underwater robotics, and visual monitoring.
+Underwater image enhancement is important for marine inspection, underwater robotics, environmental monitoring, and other vision tasks where visibility and color fidelity directly affect downstream analysis. Underwater images commonly suffer from wavelength-dependent absorption, scattering, low contrast, and color casts.
 
-This project investigates **MobileIE**, a lightweight convolutional neural network designed for efficient image enhancement. The goal is to evaluate a resource-constrained implementation of MobileIE for underwater image enhancement using the **UIEB dataset** and investigate whether a more perceptually aware training objective can improve the quality of the enhanced images.
-
-The project also uses **DICAM** as a supporting reference for structural and perceptual supervision using SSIM and features extracted from a pretrained VGG19 network.
+This project builds on **MobileIE**, a lightweight image-enhancement architecture designed for resource-constrained deployment. Instead of increasing inference-time model size, we investigate whether stronger perceptual supervision during training can improve reconstruction quality while keeping the deployed MobileIE network unchanged.
 
 ## Problem Statement
 
-MobileIE is designed to provide fast and lightweight image enhancement while maintaining competitive visual quality.
+Lightweight enhancement models must balance image quality and computational efficiency. Pixel-level reconstruction objectives can optimize numerical similarity while missing some perceptually important structure and texture. Our project studies whether a **DICAM-inspired VGG19 perceptual loss** can improve MobileIE training without adding VGG19 or other heavy components to inference.
 
-In our current baseline implementation, the training objective combines an **outlier-aware pixel loss**, **cosine similarity**, and a **PSNR-based loss** to guide image reconstruction.
+## Project Goal
 
-Although these objectives provide strong reconstruction guidance, they may not explicitly capture all structural and high-level perceptual information in the enhanced images.
+The main goal is to compare:
 
-Therefore, this project investigates whether a DICAM-inspired training objective that combines **L1 loss**, **SSIM loss**, and **VGG19-based perceptual feature loss** can provide better structural and perceptual supervision for underwater image enhancement.
+1. **Baseline MobileIE** trained with the original MobileIE-style objective.
+2. **Feature-Aware MobileIE** trained with a DICAM-inspired perceptual objective.
 
-Because the project is implemented using limited Google Colab resources, we use a **resource-constrained simplified implementation of MobileIE** rather than reproducing every component of the original architecture. The implementation differences and their reasons will be clearly documented.
+The comparison focuses on:
+- quantitative image-quality metrics;
+- qualitative enhancement behavior;
+- convergence;
+- warm-up effects;
+- training-time trade-offs;
+- preservation of lightweight inference.
 
-## Application Area and Project Domain
+## Method
 
-This project belongs to the areas of **Computer Vision**, **Deep Learning**, and **Underwater Image Enhancement**.
+### Base Model: MobileIE
 
-Potential applications include:
+The implementation uses a compact MobileIE-style network with:
+- Feature Self-Transformation (FST) blocks;
+- channel attention;
+- spatial attention;
+- a lightweight reconstruction tail;
+- DropBlock during warm-up.
 
-- Underwater robotics
-- Marine inspection
-- Underwater infrastructure monitoring
-- Diving and underwater photography
-- Improving visual input for downstream computer vision tasks such as object detection and segmentation
+The model uses **8 feature channels** in the current experiments.
 
-The project focuses on improving the visual quality of degraded underwater images while maintaining a computationally efficient model suitable for limited-resource environments.
+### Baseline Loss
 
-## What is the paper trying to do, and what are you planning to do?
+The baseline training objective follows the implemented MobileIE loss:
 
-The main reference paper introduces **MobileIE**, an extremely lightweight convolutional neural network designed for real-time image enhancement on resource-constrained devices.
+[
+L_{\text{baseline}}
+=
+L_{\text{outlier}}
++
+L_{\text{cosine}}
++
+2L_{\text{PSNR}}
+]
 
-The original MobileIE method uses lightweight feature extraction, feature transformation, attention mechanisms, re-parameterization, and specialized training strategies to achieve a balance between image quality and computational efficiency. It is evaluated on several image enhancement tasks, including underwater image enhancement using the **UIEB dataset**.
+where:
+- `OutlierAwareLoss` adaptively weights pixel errors;
+- cosine similarity encourages color/directional consistency;
+- PSNR-based loss encourages reconstruction fidelity.
 
-For our project, we are implementing a **resource-constrained simplified version of MobileIE** that can be trained and evaluated using the computational resources available in Google Colab.
+### DICAM-Inspired Perceptual Loss
 
-Our implementation retains key lightweight concepts such as feature transformation and attention while simplifying computationally expensive parts of the original architecture.
+The proposed training objective combines:
 
-We plan to compare two training approaches:
+[
+L_{\text{DICAM}}
+=
+L_1
++
+L_{\text{SSIM}}
++
+L_{\text{VGG}}
+]
 
-1. **Baseline training objective**  
-   The baseline implementation uses an outlier-aware pixel loss combined with cosine similarity and a PSNR-based loss.
+The VGG19 network is used **only during training** for feature extraction. It is not part of the deployed MobileIE model, so inference complexity remains unchanged.
 
-2. **DICAM-inspired perceptual training objective**  
-   The modified experiment uses a combination of L1 loss, SSIM loss, and VGG19-based perceptual feature loss.
+## Dataset
 
-For the perceptual loss, the enhanced image and its corresponding ground-truth image are passed through a pretrained **VGG19** network to extract high-level features. These features are compared during training to provide additional perceptual supervision.
+We use the **UIEB (Underwater Image Enhancement Benchmark)** paired dataset.
 
-VGG19 is used only during the training process and is **not included in the final inference model**, allowing the deployed MobileIE model to remain lightweight.
+Current preprocessing:
+- RGB loading;
+- resize;
+- `256 × 256` center crop;
+- conversion to PyTorch tensors;
+- matched degraded/reference pairs by filename.
 
-Both approaches will be evaluated on the **UIEB dataset** using quantitative metrics and visual comparisons. The objective is to determine whether the DICAM-inspired perceptual training objective improves the structural and perceptual quality of enhanced underwater images compared with the baseline training approach.
+The processed dataset contains **890 matched image pairs** and is split with a fixed seed into:
+- **712 training pairs**
+- **89 validation pairs**
+- **89 test pairs**
+
+Dataset reference: [UIEB Benchmark](https://li-chongyi.github.io/proj_benchmark.html)
+
+## Training Configuration
+
+| Setting | Value |
+|---|---:|
+| Image size | 256 × 256 |
+| Channels | 8 |
+| Batch size | 4 |
+| Seed | 42 |
+| Warm-up epochs | 10 when enabled |
+| Main epochs | 100 |
+| Warm-up learning rate | 1e-6 |
+| Main learning rate | 1e-3 |
+| LR scheduler | ReduceLROnPlateau |
+| LR factor | 0.5 |
+| LR patience | 4 |
+| Warm-up block size | 3 |
+| Drop probability | 0.5 |
+| Runtime used for ablation | CUDA / Tesla T4 |
+
+## Evaluation Metrics
+
+The project evaluates enhanced images with:
+- **MAE** — lower is better;
+- **PSNR** — higher is better;
+- **SSIM** — higher is better;
+- **LPIPS** — lower is better.
+
+Additional exploratory metrics implemented in the evaluation notebook include MSE, PCQI, and UCIQE.
+
+## Current DICAM Test Results
+
+The best DICAM-trained model was evaluated on the fixed 89-image held-out test set.
+
+| Metric | Result |
+|---|---:|
+| MAE | **0.07175** |
+| PSNR | **22.21 dB** |
+| SSIM | **0.8992** |
+| LPIPS | **0.1123** |
+
+These results are consistent with the current observation that the DICAM-inspired VGG supervision provides a small improvement over the baseline evaluation while keeping the inference architecture lightweight.
+
+## Warm-up Ablation: 100 Main Epochs
+
+We ran four controlled experiments:
+
+1. Baseline + 10 warm-up epochs + 100 main epochs
+2. Baseline + 100 main epochs without warm-up
+3. DICAM + 10 warm-up epochs + 100 main epochs
+4. DICAM + 100 main epochs without warm-up
+
+All runs use the same dataset split and core settings.
+
+| Experiment | Warm-up | Best Val Loss | Best Main Epoch | Execution Time |
+|---|---:|---:|---:|---:|
+| Baseline | 10 | 0.649327 | 96 | 1072.91 s |
+| Baseline | 0 | **0.646682** | 88 | **1003.14 s** |
+| DICAM | 10 | **0.480595** | 100 | 3065.51 s |
+| DICAM | 0 | 0.482681 | 99 | **2847.14 s** |
+
+### Warm-up Observation
+
+- For the **baseline loss**, warm-up did not improve the best validation loss and increased total training time.
+- For the **DICAM loss**, warm-up produced a small validation-loss improvement but also increased training time.
+- The effect of warm-up is therefore **objective-dependent** rather than universally beneficial.
+
+> Validation-loss magnitudes should be compared **within the same loss function**, not directly between baseline and DICAM, because the two objectives operate on different numerical scales.
+
+Full epoch-by-epoch results are available in:
+- `results/warmup_vs_no_warmup_100_epochs.csv`
+- `results/warmup_vs_no_warmup_100_epochs_summary.csv`
+
+## Repository Structure
+
+```text
+.
+├── 01_dataset_and_losses.py
+├── 02_mobileie.py
+├── 03_trainer.py
+├── 04_checkpoint.py
+├── 05_main.py
+├── UIEB_256/
+│   ├── raw/
+│   └── reference/
+├── notebooks/
+│   ├── MobileIE_Dicam_Experiments_GitHub.ipynb
+│   ├── MobileIE_Dicam_Extra_Metrics_GitHub.ipynb
+│   └── MobileIE_Warmup_Execution_Comparison_GitHub.ipynb
+├── results/
+│   ├── test_images.csv
+│   ├── warmup_vs_no_warmup_100_epochs.csv
+│   └── warmup_vs_no_warmup_100_epochs_summary.csv
+├── requirements.txt
+└── README.md
+```
+
+## Running the Project in Google Colab
+
+The notebooks are configured to load the project directly from GitHub rather than Google Drive.
+
+1. Open one of the notebooks in Google Colab.
+2. Select a GPU runtime if training is required.
+3. Run the setup cell. It clones this repository.
+4. The notebook uses:
+   - `UIEB_256/raw` as degraded input images;
+   - `UIEB_256/reference` as target images.
+5. Run the remaining cells in order.
+
+The numbered Python modules are copied to importable runtime names by the notebook setup cell.
+
+## Core Files
+
+- `01_dataset_and_losses.py` — UIEB paired dataset loader, baseline loss, DICAM-inspired perceptual loss, and warm-up loss.
+- `02_mobileie.py` — lightweight MobileIE model, FST blocks, attention modules, and DropBlock.
+- `03_trainer.py` — warm-up/main training loops, validation, scheduler, history, and checkpoint saving.
+- `04_checkpoint.py` — atomic checkpoint save/load utilities.
+- `05_main.py` — deterministic dataset split, DataLoaders, dependency checks, and training orchestration.
+
+## Checkpointing
+
+Training supports:
+- `warmup_latest.pt`
+- `main_latest.pt`
+- `main_best.pt`
+
+The best checkpoint is selected using validation loss.
+
+## Project Status
+
+Completed:
+- UIEB data preparation
+- MobileIE implementation
+- baseline objective implementation
+- DICAM-inspired perceptual objective
+- checkpointing and resume logic
+- fixed train/validation/test split
+- held-out test evaluation
+- PSNR / SSIM / LPIPS / MAE evaluation
+- warm-up vs no-warm-up ablation
+- 100-main-epoch comparison
+- execution-time comparison
+- repository-ready CSV results
+
+Ongoing / future work:
+- broader visual comparison examples;
+- final comparison against published/original MobileIE reference results where protocol alignment permits;
+- paper/report finalization.
 
 ## Project Documents
 
-- **Presentation PDF:** Project Presentation
-- **Presentation PPTX:** Project Presentation
-- **Term Paper PDF:** Term Paper
-- **Term Paper LaTeX Files:** Term Paper LaTeX Files
+Project notebooks and experiment outputs are included in this repository. Presentation and paper files can be added to a `docs/` folder when finalized.
 
 ## Reference Paper
 
-**MobileIE: An Extremely Lightweight and Effective ConvNet for Real-Time Image Enhancement on Mobile Devices**
-
-https://arxiv.org/abs/2507.01838
+**MobileIE: A Lightweight and Efficient Model for Image Enhancement**  
+[arXiv:2507.01838](https://arxiv.org/abs/2507.01838)
 
 ## Reference GitHub
 
-**MobileIE Official Repository**
-
-https://github.com/AVC2-UESTC/MobileIE
+Official MobileIE implementation:  
+[AVC2-UESTC/MobileIE](https://github.com/AVC2-UESTC/MobileIE)
 
 ## Reference Dataset
 
-**UIEB – Underwater Image Enhancement Benchmark**
+UIEB:  
+[Underwater Image Enhancement Benchmark](https://li-chongyi.github.io/proj_benchmark.html)
 
-https://li-chongyi.github.io/proj_benchmark.html
+## Reproducibility Note
 
-
-## Project Technicalities
-
-### Terminologies
-- **Diffusion Model:** A generative model that progressively transforms random noise into coherent data.
-- **Latent Space:** A compressed, abstract representation of data where complex features are captured.
-- **UNet Architecture:** A neural network with an encoder-decoder structure featuring skip connections for better feature preservation.
-- **Text Encoder:** A model that converts text into numerical embeddings for downstream tasks.
-- **Perceptual Loss:** A loss function that measures high-level differences between images, emphasizing perceptual similarity.
-- **Tokenization:** The process of breaking down text into smaller units (tokens) for processing.
-- **Noise Vector:** A randomly generated vector used to initialize the diffusion process in generative models.
-- **Decoder:** A network component that transforms latent representations back into image space.
-- **Iterative Refinement:** The process of gradually improving the quality of generated data through multiple steps.
-- **Conditional Generation:** The process where outputs are generated based on auxiliary inputs, such as textual descriptions.
-
-### Problem Statements
-- **Problem 1:** Achieving high-resolution and detailed images using conventional diffusion models remains challenging.
-- **Problem 2:** Existing models suffer from slow inference times during the image generation process.
-- **Problem 3:** There is limited capability in performing style transfer and generating diverse artistic variations.
-
-### Loopholes or Research Areas
-- **Evaluation Metrics:** Lack of robust metrics to effectively assess the quality of generated images.
-- **Output Consistency:** Inconsistencies in output quality when scaling the model to higher resolutions.
-- **Computational Resources:** Training requires significant GPU compute resources, which may not be readily accessible.
-
-### Problem vs. Ideation: Proposed 3 Ideas to Solve the Problems
-1. **Optimized Architecture:** Redesign the model architecture to improve efficiency and balance image quality with faster inference.
-2. **Advanced Loss Functions:** Integrate novel loss functions (e.g., perceptual loss) to better capture artistic nuances and structural details.
-3. **Enhanced Data Augmentation:** Implement sophisticated data augmentation strategies to improve the model’s robustness and reduce overfitting.
-
-### Proposed Solution: Code-Based Implementation
-This repository provides an implementation of the enhanced stable diffusion model using PyTorch. The solution includes:
-
-- **Modified UNet Architecture:** Incorporates residual connections and efficient convolutional blocks.
-- **Novel Loss Functions:** Combines Mean Squared Error (MSE) with perceptual loss to enhance feature learning.
-- **Optimized Training Loop:** Reduces computational overhead while maintaining performance.
-
-### Key Components
-- **`model.py`**: Contains the modified UNet architecture and other model components.
-- **`train.py`**: Script to handle the training process with configurable parameters.
-- **`utils.py`**: Utility functions for data processing, augmentation, and metric evaluations.
-- **`inference.py`**: Script for generating images using the trained model.
-
-## Model Workflow
-The workflow of the Enhanced Stable Diffusion model is designed to translate textual descriptions into high-quality artistic images through a multi-step diffusion process:
-
-1. **Input:**
-   - **Text Prompt:** The model takes a text prompt (e.g., "A surreal landscape with mountains and rivers") as the primary input.
-   - **Tokenization:** The text prompt is tokenized and processed through a text encoder (such as a CLIP model) to obtain meaningful embeddings.
-   - **Latent Noise:** A random latent noise vector is generated to initialize the diffusion process, which is then conditioned on the text embeddings.
-
-2. **Diffusion Process:**
-   - **Iterative Refinement:** The conditioned latent vector is fed into a modified UNet architecture. The model iteratively refines this vector by reversing a diffusion process, gradually reducing noise while preserving the text-conditioned features.
-   - **Intermediate States:** At each step, intermediate latent representations are produced that increasingly capture the structure and details dictated by the text prompt.
-
-3. **Output:**
-   - **Decoding:** The final refined latent representation is passed through a decoder (often part of a Variational Autoencoder setup) to generate the final image.
-   - **Generated Image:** The output is a synthesized image that visually represents the input text prompt, complete with artistic style and detail.
-
-## How to Run the Code
-
-1. **Clone the Repository:**
-    ```bash
-    git clone https://github.com/yourusername/enhanced-stable-diffusion.git
-    cd enhanced-stable-diffusion
-    ```
-
-2. **Set Up the Environment:**
-    Create a virtual environment and install the required dependencies.
-    ```bash
-    python3 -m venv venv
-    source venv/bin/activate  # On Windows use: venv\Scripts\activate
-    pip install -r requirements.txt
-    ```
-
-3. **Train the Model:**
-    Configure the training parameters in the provided configuration file and run:
-    ```bash
-    python train.py --config configs/train_config.yaml
-    ```
-
-4. **Generate Images:**
-    Once training is complete, use the inference script to generate images.
-    ```bash
-    python inference.py --checkpoint path/to/checkpoint.pt --input "A surreal landscape with mountains and rivers"
-    ```
-
-## Acknowledgments
-- **Open-Source Communities:** Thanks to the contributors of PyTorch, Hugging Face, and other libraries for their amazing work.
-- **Individuals:** Special thanks to bla, bla, bla for the amazing team effort, invaluable guidance and support throughout this project.
-- **Resource Providers:** Gratitude to ABC-organization for providing the computational resources necessary for this project.
+The repository preserves the experiment configuration, fixed split seed, evaluation protocol, checkpoints/results workflow, and warm-up ablation settings used in the current project. VGG19 feature extraction is a **training-only** component; the deployed inference model remains the compact MobileIE network.
