@@ -8,23 +8,23 @@ King Fahd University of Petroleum & Minerals (KFUPM)
 
 Underwater images are frequently degraded by color distortion, low contrast, and reduced visibility due to light absorption and scattering. We present **Feature-Aware MobileIE**, a lightweight underwater image enhancement framework that augments MobileIE training with a DICAM-inspired perceptual objective combining pixel-level reconstruction, structural similarity, and VGG19 feature supervision. The additional perceptual network is used only during training, preserving the lightweight MobileIE architecture at inference.
 
-Experiments are conducted on the UIEB dataset using fixed training, validation, and held-out test splits. Our current evaluation shows that the DICAM-trained model achieves slightly better image-quality metrics than the baseline model, supporting our hypothesis that VGG-based perceptual supervision can improve enhancement quality without increasing inference-time model complexity. The DICAM model achieves **MAE 0.07175**, **PSNR 22.21 dB**, **SSIM 0.8992**, and **LPIPS 0.1123** on 89 held-out test images. We additionally perform controlled 100-epoch ablations with and without a 10-epoch warm-up stage. Warm-up yields a small validation-loss improvement for the DICAM objective but does not improve the baseline objective, while increasing training time in both settings. These results support feature-aware perceptual supervision as a promising direction for improving lightweight underwater image enhancement while retaining MobileIE's efficient inference design.
+Experiments are conducted on the UIEB dataset using fixed training, validation, and held-out test splits. Our current evaluation indicates that the DICAM-trained model achieves slightly better image-quality metrics than the baseline model, supporting the hypothesis that VGG-based perceptual supervision can improve enhancement quality without increasing inference-time model complexity. The DICAM model achieves **MAE 0.07175**, **PSNR 22.21 dB**, **SSIM 0.8992**, and **LPIPS 0.1123** on 89 held-out test images. We additionally perform controlled 100-epoch ablations with and without a 10-epoch warm-up stage. Warm-up yields a small validation-loss improvement for the DICAM objective but does not improve the baseline objective, while increasing training time in both settings. These results support feature-aware perceptual supervision as a promising direction for improving lightweight underwater image enhancement while retaining MobileIE's efficient inference design.
 
 ## Introduction
 
-Underwater image enhancement is important for marine inspection, underwater robotics, environmental monitoring, and other vision tasks where visibility and color fidelity directly affect downstream analysis. Underwater images commonly suffer from wavelength-dependent absorption, scattering, low contrast, and color casts.
+Underwater image enhancement is important for marine inspection, underwater robotics, environmental monitoring, and other vision tasks where visibility and color fidelity affect downstream analysis. Underwater images commonly suffer from wavelength-dependent absorption, scattering, low contrast, haze, and color casts.
 
 This project builds on **MobileIE**, a lightweight image-enhancement architecture designed for resource-constrained deployment. Instead of increasing inference-time model size, we investigate whether stronger perceptual supervision during training can improve reconstruction quality while keeping the deployed MobileIE network unchanged.
 
-## Problem Statement
+## Research Question
 
-Lightweight enhancement models must balance image quality and computational efficiency. Pixel-level reconstruction objectives can optimize numerical similarity while missing some perceptually important structure and texture. Our project studies whether a **DICAM-inspired VGG19 perceptual loss** can improve MobileIE training without adding VGG19 or other heavy components to inference.
+Can a DICAM-inspired objective that adds **SSIM** and **VGG19 perceptual supervision** improve MobileIE underwater enhancement quality while preserving the same lightweight inference architecture?
 
 ## Project Goal
 
-The main goal is to compare:
+We compare:
 
-1. **Baseline MobileIE** trained with the original MobileIE-style objective.
+1. **Baseline MobileIE** trained with the implemented MobileIE-style objective.
 2. **Feature-Aware MobileIE** trained with a DICAM-inspired perceptual objective.
 
 The comparison focuses on:
@@ -43,23 +43,17 @@ The implementation uses a compact MobileIE-style network with:
 - Feature Self-Transformation (FST) blocks;
 - channel attention;
 - spatial attention;
-- a lightweight reconstruction tail;
+- lightweight reconstruction heads;
 - DropBlock during warm-up.
 
-The model uses **8 feature channels** in the current experiments.
+The current experiments use **8 feature channels**.
 
 ### Baseline Loss
 
-The baseline training objective follows the implemented MobileIE loss:
+The baseline implementation combines:
 
 [
-L_{\text{baseline}}
-=
-L_{\text{outlier}}
-+
-L_{\text{cosine}}
-+
-2L_{\text{PSNR}}
+L_{baseline}=L_{outlier}+L_{cosine}+2L_{PSNR}
 ]
 
 where:
@@ -72,16 +66,10 @@ where:
 The proposed training objective combines:
 
 [
-L_{\text{DICAM}}
-=
-L_1
-+
-L_{\text{SSIM}}
-+
-L_{\text{VGG}}
+L_{DICAM}=L_1+L_{SSIM}+L_{VGG}
 ]
 
-The VGG19 network is used **only during training** for feature extraction. It is not part of the deployed MobileIE model, so inference complexity remains unchanged.
+VGG19 is used **only during training** to extract perceptual features. It is not included in the deployed MobileIE model, so the inference architecture remains lightweight.
 
 ## Dataset
 
@@ -92,12 +80,14 @@ Current preprocessing:
 - resize;
 - `256 × 256` center crop;
 - conversion to PyTorch tensors;
-- matched degraded/reference pairs by filename.
+- matching degraded/reference pairs by filename.
 
 The processed dataset contains **890 matched image pairs** and is split with a fixed seed into:
 - **712 training pairs**
 - **89 validation pairs**
 - **89 test pairs**
+
+The processed dataset archive is kept in the team Google Drive rather than committed to GitHub because the archive is approximately **192 MB**, above the normal GitHub file-size limit.
 
 Dataset reference: [UIEB Benchmark](https://li-chongyi.github.io/proj_benchmark.html)
 
@@ -118,7 +108,7 @@ Dataset reference: [UIEB Benchmark](https://li-chongyi.github.io/proj_benchmark.
 | LR patience | 4 |
 | Warm-up block size | 3 |
 | Drop probability | 0.5 |
-| Runtime used for ablation | CUDA / Tesla T4 |
+| Ablation runtime | CUDA / Tesla T4 |
 
 ## Evaluation Metrics
 
@@ -128,11 +118,11 @@ The project evaluates enhanced images with:
 - **SSIM** — higher is better;
 - **LPIPS** — lower is better.
 
-Additional exploratory metrics implemented in the evaluation notebook include MSE, PCQI, and UCIQE.
+Additional exploratory metrics implemented in the evaluation notebook include **MSE, PCQI, and UCIQE**.
 
 ## Current DICAM Test Results
 
-The best DICAM-trained model was evaluated on the fixed 89-image held-out test set.
+The DICAM-trained model was evaluated on the fixed 89-image held-out test set.
 
 | Metric | Result |
 |---|---:|
@@ -141,7 +131,7 @@ The best DICAM-trained model was evaluated on the fixed 89-image held-out test s
 | SSIM | **0.8992** |
 | LPIPS | **0.1123** |
 
-These results are consistent with the current observation that the DICAM-inspired VGG supervision provides a small improvement over the baseline evaluation while keeping the inference architecture lightweight.
+The complete row is stored in `results/dicam_test_metrics.csv`.
 
 ## Warm-up Ablation: 100 Main Epochs
 
@@ -164,14 +154,15 @@ All runs use the same dataset split and core settings.
 ### Warm-up Observation
 
 - For the **baseline loss**, warm-up did not improve the best validation loss and increased total training time.
-- For the **DICAM loss**, warm-up produced a small validation-loss improvement but also increased training time.
-- The effect of warm-up is therefore **objective-dependent** rather than universally beneficial.
+- For the **DICAM loss**, warm-up produced a small validation-loss improvement but increased training time.
+- Warm-up is therefore **objective-dependent** rather than universally beneficial.
 
-> Validation-loss magnitudes should be compared **within the same loss function**, not directly between baseline and DICAM, because the two objectives operate on different numerical scales.
+> Validation-loss values should be compared **within the same loss function**, not directly between baseline and DICAM, because the objectives have different numerical scales.
 
-Full epoch-by-epoch results are available in:
+Full results:
 - `results/warmup_vs_no_warmup_100_epochs.csv`
 - `results/warmup_vs_no_warmup_100_epochs_summary.csv`
+- `results/test_images.csv`
 
 ## Repository Structure
 
@@ -182,42 +173,59 @@ Full epoch-by-epoch results are available in:
 ├── 03_trainer.py
 ├── 04_checkpoint.py
 ├── 05_main.py
-├── UIEB_256/
-│   ├── raw/
-│   └── reference/
 ├── notebooks/
-│   ├── MobileIE_Dicam_Experiments_GitHub.ipynb
-│   ├── MobileIE_Dicam_Extra_Metrics_GitHub.ipynb
-│   └── MobileIE_Warmup_Execution_Comparison_GitHub.ipynb
+│   ├── MobileIE_Dicam_Experiments.ipynb
+│   ├── MobileIE_Dicam_Extra_Metrics.ipynb
+│   └── MobileIE_Warmup_Execution_Comparison.ipynb
 ├── results/
+│   ├── dicam_test_metrics.csv
 │   ├── test_images.csv
 │   ├── warmup_vs_no_warmup_100_epochs.csv
 │   └── warmup_vs_no_warmup_100_epochs_summary.csv
+├── PROJECT_LINKS.md
 ├── requirements.txt
+├── .gitignore
 └── README.md
 ```
 
-## Running the Project in Google Colab
+## How to Run
 
-The notebooks are configured to load the project directly from GitHub rather than Google Drive.
+### 1. Clone the repository
 
-1. Open one of the notebooks in Google Colab.
-2. Select a GPU runtime if training is required.
-3. Run the setup cell. It clones this repository.
-4. The notebook uses:
-   - `UIEB_256/raw` as degraded input images;
-   - `UIEB_256/reference` as target images.
-5. Run the remaining cells in order.
+```bash
+git clone https://github.com/BRAIN-Lab-AI/Feature-Aware-MobileIE-for-Underwater-Image-Enhancement.git
+cd Feature-Aware-MobileIE-for-Underwater-Image-Enhancement
+```
 
-The numbered Python modules are copied to importable runtime names by the notebook setup cell.
+### 2. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 3. Get the dataset
+
+Download the processed **UIEB_256.zip** archive from the shared project Google Drive listed in `PROJECT_LINKS.md`.
+
+After extraction, the expected local structure is:
+
+```text
+UIEB_256/
+├── raw/
+└── reference/
+```
+
+### 4. Use the notebooks
+
+Open a notebook from `notebooks/` in Google Colab and follow its cells. The original experiment notebooks preserve the team's actual workflow and outputs.
 
 ## Core Files
 
 - `01_dataset_and_losses.py` — UIEB paired dataset loader, baseline loss, DICAM-inspired perceptual loss, and warm-up loss.
 - `02_mobileie.py` — lightweight MobileIE model, FST blocks, attention modules, and DropBlock.
-- `03_trainer.py` — warm-up/main training loops, validation, scheduler, history, and checkpoint saving.
+- `03_trainer.py` — warm-up/main training loops, validation, scheduler, training history, and checkpoint saving.
 - `04_checkpoint.py` — atomic checkpoint save/load utilities.
-- `05_main.py` — deterministic dataset split, DataLoaders, dependency checks, and training orchestration.
+- `05_main.py` — deterministic dataset split, DataLoaders, dependency checks, and experiment orchestration.
 
 ## Checkpointing
 
@@ -226,36 +234,37 @@ Training supports:
 - `main_latest.pt`
 - `main_best.pt`
 
-The best checkpoint is selected using validation loss.
+The best checkpoint is selected using validation loss. Model checkpoints are intentionally ignored by Git via `.gitignore`.
 
 ## Project Status
 
 Completed:
-- UIEB data preparation
-- MobileIE implementation
-- baseline objective implementation
-- DICAM-inspired perceptual objective
-- checkpointing and resume logic
-- fixed train/validation/test split
-- held-out test evaluation
-- PSNR / SSIM / LPIPS / MAE evaluation
-- warm-up vs no-warm-up ablation
-- 100-main-epoch comparison
-- execution-time comparison
-- repository-ready CSV results
+- UIEB data preparation;
+- MobileIE implementation;
+- baseline objective implementation;
+- DICAM-inspired perceptual objective;
+- checkpointing and resume logic;
+- fixed train/validation/test split;
+- held-out test evaluation;
+- MAE / PSNR / SSIM / LPIPS evaluation;
+- warm-up vs no-warm-up ablation;
+- 100-main-epoch comparison;
+- execution-time comparison;
+- repository CSV results;
+- experiment notebooks and documentation.
 
 Ongoing / future work:
 - broader visual comparison examples;
-- final comparison against published/original MobileIE reference results where protocol alignment permits;
-- paper/report finalization.
+- protocol-aligned comparison against published/original MobileIE results;
+- final paper/report preparation.
 
-## Project Documents
+## Project Links
 
-Project notebooks and experiment outputs are included in this repository. Presentation and paper files can be added to a `docs/` folder when finalized.
+See `PROJECT_LINKS.md` for the team's Google Colab and Google Drive resources.
 
 ## Reference Paper
 
-**MobileIE: A Lightweight and Efficient Model for Image Enhancement**  
+**MobileIE: An Extremely Lightweight and Effective ConvNet for Real-Time Image Enhancement on Mobile Devices**  
 [arXiv:2507.01838](https://arxiv.org/abs/2507.01838)
 
 ## Reference GitHub
@@ -270,4 +279,4 @@ UIEB:
 
 ## Reproducibility Note
 
-The repository preserves the experiment configuration, fixed split seed, evaluation protocol, checkpoints/results workflow, and warm-up ablation settings used in the current project. VGG19 feature extraction is a **training-only** component; the deployed inference model remains the compact MobileIE network.
+The repository preserves the experiment configuration, fixed split seed, evaluation protocol, results workflow, and warm-up ablation settings used in the current project. VGG19 feature extraction is a **training-only** component; the deployed inference model remains the compact MobileIE network.
