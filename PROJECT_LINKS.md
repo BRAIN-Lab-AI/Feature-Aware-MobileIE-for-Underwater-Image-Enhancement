@@ -4,7 +4,8 @@
 
 - Main DICAM experiments: https://colab.research.google.com/drive/1EpzHZ2JQdZ0Gh7JaOTeggsfmx8Y_NfYm?usp=sharing
 - Additional DICAM/evaluation notebook: https://colab.research.google.com/drive/1JMt_jpjrXvt7U_SPV3a4WkN2rjhRKDef?usp=sharing
-- Warm-up / execution comparison source notebook: see project files shared by the team.
+- Completed warm-up evaluation metrics (100 epochs): https://colab.research.google.com/drive/1e9lLILjjKILzk7BjSHZnTjgD2S4uSnet?usp=sharing
+- Full warm-up vs no-warm-up execution comparison (100 epochs): https://colab.research.google.com/drive/19Lkf4vQiZmBtcEa6ywF_OhMG_mfmKJ3H?usp=sharing
 
 ## Google Drive
 
