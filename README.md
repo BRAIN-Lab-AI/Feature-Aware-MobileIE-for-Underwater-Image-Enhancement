@@ -176,7 +176,9 @@ Full results:
 ├── notebooks/
 │   ├── MobileIE_Dicam_Experiments.ipynb
 │   ├── MobileIE_Dicam_Extra_Metrics.ipynb
-│   └── MobileIE_Warmup_Execution_Comparison.ipynb
+│   ├── MobileIE_Warmup_Execution_Comparison.ipynb
+│   ├── MobileIE_Warmup_Execution_Comparison_100_Epochs.ipynb
+│   └── MobileVGG_Eval_Metrics_Completed_Warmup_100Epochs.ipynb
 ├── results/
 │   ├── dicam_test_metrics.csv
 │   ├── test_images.csv
@@ -217,7 +219,17 @@ UIEB_256/
 
 ### 4. Use the notebooks
 
-Open a notebook from `notebooks/` in Google Colab and follow its cells. The original experiment notebooks preserve the team's actual workflow and outputs.
+Open a notebook from `notebooks/` in Google Colab and follow its cells. The notebooks preserve the team's actual workflow, completed experiments, and evaluation outputs.
+
+### Notebook Guide
+
+- `MobileIE_Dicam_Experiments.ipynb` — main baseline/DICAM experiment pipeline.
+- `MobileIE_Dicam_Extra_Metrics.ipynb` — DICAM evaluation with additional image-quality metrics.
+- `MobileIE_Warmup_Execution_Comparison.ipynb` — original warm-up/execution comparison workflow.
+- `MobileIE_Warmup_Execution_Comparison_100_Epochs.ipynb` — full 100-main-epoch warm-up vs no-warm-up experiment notebook.
+- `MobileVGG_Eval_Metrics_Completed_Warmup_100Epochs.ipynb` — lightweight analysis notebook for the completed 100-epoch runs, plots, summaries, and CSV export without retraining.
+
+The corresponding Google Colab links are listed in `PROJECT_LINKS.md`.
 
 ## Core Files
 
