@@ -1,0 +1,5 @@
+experiment,warmup_epochs,main_epochs,device,execution_time_seconds,first_main_train_loss,final_main_train_loss,first_val_loss,final_val_loss,best_val_loss,best_main_epoch
+baseline,10,100,cuda,1072.91,0.879095,0.650601,0.878176,0.649403,0.649327,96
+dicam,10,100,cuda,3065.51,1.254767,0.470487,1.040368,0.480595,0.480595,100
+baseline,0,100,cuda,1003.14,0.877414,0.649381,0.840342,0.64682,0.646682,88
+dicam,0,100,cuda,2847.14,1.226191,0.472455,1.011474,0.483109,0.482681,99
