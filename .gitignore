@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+mobileie_runs/
+checkpoints/
+*.pt
+UIEB_256/
+UIEB_256.zip
+*.zip
+.DS_Store
