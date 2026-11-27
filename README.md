@@ -8,7 +8,7 @@ King Fahd University of Petroleum & Minerals (KFUPM)
 
 Underwater images are frequently degraded by color distortion, low contrast, and reduced visibility due to light absorption and scattering. We present **Feature-Aware MobileIE**, a lightweight underwater image enhancement framework that augments MobileIE training with a DICAM-inspired perceptual objective combining pixel-level reconstruction, structural similarity, and VGG19 feature supervision. The additional perceptual network is used only during training, preserving the lightweight MobileIE architecture at inference.
 
-Experiments are conducted on the UIEB dataset using fixed training, validation, and held-out test splits. Our current evaluation indicates that the DICAM-trained model achieves slightly better image-quality metrics than the baseline model, supporting the hypothesis that VGG-based perceptual supervision can improve enhancement quality without increasing inference-time model complexity. The DICAM model achieves **MAE 0.07175**, **PSNR 22.21 dB**, **SSIM 0.8992**, and **LPIPS 0.1123** on 89 held-out test images. We additionally perform controlled 100-epoch ablations with and without a 10-epoch warm-up stage. Warm-up yields a small validation-loss improvement for the DICAM objective but does not improve the baseline objective, while increasing training time in both settings. These results support feature-aware perceptual supervision as a promising direction for improving lightweight underwater image enhancement while retaining MobileIE's efficient inference design.
+Experiments are conducted on the UIEB dataset using fixed training, validation, and held-out test splits. According to the team's final presentation, the final 200-epoch checkpoints favor the DICAM-inspired objective on seven of eight image-quality metrics, with the largest relative improvement in LPIPS (45.99% lower). The baseline retains a slightly lower MSE. Separately, controlled 100-main-epoch ablations with and without a 10-epoch warm-up stage show that warm-up yields a small validation-loss improvement for the DICAM objective but does not improve the baseline objective, while increasing training time in both settings. The additional perceptual supervision preserves the MobileIE inference architecture.
 
 ## Introduction
 
@@ -100,7 +100,8 @@ Dataset reference: [UIEB Benchmark](https://li-chongyi.github.io/proj_benchmark.
 | Batch size | 4 |
 | Seed | 42 |
 | Warm-up epochs | 10 when enabled |
-| Main epochs | 100 |
+| Main epochs (warm-up ablation) | 100 |
+| Final evaluation checkpoints (team presentation) | 200 |
 | Warm-up learning rate | 1e-6 |
 | Main learning rate | 1e-3 |
 | LR scheduler | ReduceLROnPlateau |
@@ -118,11 +119,25 @@ The project evaluates enhanced images with:
 - **SSIM** — higher is better;
 - **LPIPS** — lower is better.
 
-Additional exploratory metrics implemented in the evaluation notebook include **MSE, PCQI, and UCIQE**.
+The final presentation additionally reports **MSE** (lower is better), **PCQI**, **UCIQE**, and **UIQM** (higher is better).
 
-## Current DICAM Test Results
+## Final Evaluation: 200-Epoch Checkpoints
 
-The DICAM-trained model was evaluated on the fixed 89-image held-out test set.
+The following results are reported in the team's final presentation (`MobileIE_Final_Presentation.pptx`, slides 11–14). They are distinct from the earlier test results and the 100-main-epoch warm-up ablation.
+
+| Metric | Baseline | DICAM-inspired |
+|---|---:|---:|
+| PSNR ↑ (dB) | 21.532 | 21.896 |
+| SSIM ↑ | 0.844 | 0.893 |
+| LPIPS ↓ | 0.223 | 0.121 |
+
+The presentation reports improvements of 1.69% in PSNR, 5.84% in SSIM, 45.99% lower LPIPS, 6.93% in PCQI, 3.46% in UCIQE, 1.78% in UIQM, and 0.53% lower MAE. MSE is the only metric favoring the baseline (1.12% lower). Percentages are taken from the presentation and may differ from calculations using rounded table values. Published MobileIE and DICAM results are reference-only because evaluation protocols may differ.
+
+The final presentation is the source for these 200-epoch figures; the corresponding raw metric files and checkpoints have not been independently verified for this README update.
+
+## Earlier DICAM Test Results
+
+The earlier DICAM evaluation on the fixed 89-image held-out test set is retained below for historical reference; it is not the final 200-epoch comparison.
 
 | Metric | Result |
 |---|---:|
@@ -260,7 +275,8 @@ Completed:
 - held-out test evaluation;
 - MAE / PSNR / SSIM / LPIPS evaluation;
 - warm-up vs no-warm-up ablation;
-- 100-main-epoch comparison;
+- 100-main-epoch warm-up comparison;
+- final 200-epoch evaluation reported in the team presentation;
 - execution-time comparison;
 - repository CSV results;
 - experiment notebooks and documentation.
