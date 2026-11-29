@@ -4,6 +4,13 @@
 Supervisor: **Dr. Muzammil Behzad**  
 King Fahd University of Petroleum & Minerals (KFUPM)
 
+## Final Project Submission
+
+- [Final Report (PDF)](Final_Submission/Report/Feature_Aware_MobileIE_Report_Updated.pdf)
+- [Editable LaTeX Package (ZIP)](Final_Submission/Report/Feature_Aware_MobileIE_LaTeX_Updated.zip)
+- [Final Presentation (PowerPoint)](Final_Submission/Presentation/MobileIE_Final_Presentation.pptx)
+- [Final Presentation (PDF)](Final_Submission/Presentation/MobileIE_Final_Presentation.pdf)
+
 ## Abstract
 
 Underwater images are frequently degraded by color distortion, low contrast, and reduced visibility due to light absorption and scattering. We present **Feature-Aware MobileIE**, a lightweight underwater image enhancement framework that augments MobileIE training with a DICAM-inspired perceptual objective combining pixel-level reconstruction, structural similarity, and VGG19 feature supervision. The additional perceptual network is used only during training, preserving the lightweight MobileIE architecture at inference.
@@ -123,7 +130,7 @@ The final presentation additionally reports **MSE** (lower is better), **PCQI**,
 
 ## Final Evaluation: 200-Epoch Checkpoints
 
-The following results are reported in the team's final presentation (`MobileIE_Final_Presentation.pptx`, slides 11–14). They are distinct from the earlier test results and the 100-main-epoch warm-up ablation.
+The following results are reported in the [final report](Final_Submission/Report/Feature_Aware_MobileIE_Report_Updated.pdf) and [final presentation](Final_Submission/Presentation/MobileIE_Final_Presentation.pdf). They are distinct from the earlier test results and the 100-main-epoch warm-up ablation.
 
 | Metric | Baseline | DICAM-inspired |
 |---|---:|---:|
@@ -199,6 +206,16 @@ Full results:
 │   ├── test_images.csv
 │   ├── warmup_vs_no_warmup_100_epochs.csv
 │   └── warmup_vs_no_warmup_100_epochs_summary.csv
+├── Final_Submission/
+│   ├── Report/
+│   │   ├── Feature_Aware_MobileIE_Report_Updated.pdf
+│   │   ├── Feature_Aware_MobileIE_LaTeX_Updated.zip
+│   │   └── README.md
+│   └── Presentation/
+│       ├── MobileIE_Final_Presentation.pptx
+│       ├── MobileIE_Final_Presentation.pdf
+│       └── README.md
+├── LICENSE
 ├── PROJECT_LINKS.md
 ├── requirements.txt
 ├── .gitignore
@@ -279,12 +296,13 @@ Completed:
 - final 200-epoch evaluation reported in the team presentation;
 - execution-time comparison;
 - repository CSV results;
-- experiment notebooks and documentation.
+- experiment notebooks and documentation;
+- final report and presentation in editable and PDF formats.
 
 Ongoing / future work:
 - broader visual comparison examples;
 - protocol-aligned comparison against published/original MobileIE results;
-- final paper/report preparation.
+- further evaluation on additional underwater datasets.
 
 ## Project Links
 
